@@ -11,9 +11,9 @@ Say you have two markers:
 - One at 00:04:37:8 with the description "Essay Start"
 - The second at 00:23:32:12 with the description "Outro"
 
-For YouTube timestamps that looks like:
-04:37 Essay Start
-23:32 Outro
+For YouTube timestamps that looks like:  
+04:37 Essay Start  
+23:32 Outro  
 
 Marker Parser specifically uses the Index's "Export Edit Index" function which produces a csv file of the edit pages index.
 First make sure you're on the Edit page of davinci
@@ -27,6 +27,6 @@ Once you have your csv you can generate your YouTube timestamps with Marker Pars
 ### File Path
 This is the cleanest method, simply run `cargo run <filepath>`
 ### Paste Raw csv Text
-Open the csv, copy the entire file's text content to your clip board then run `cargo run`. The program will prompt for your paste, once the whole thing has been pasted type `end` and hit enter.
-<br>
+Open the csv, copy the entire file's text content to your clip board then run `cargo run`. The program will prompt for your paste, once the whole thing has been pasted type `end` and hit enter.  
+<br/>
 The end result for either should be an output file called `results.txt` which holds your parsed YouTube timestamps.
