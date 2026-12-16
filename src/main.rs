@@ -1,8 +1,19 @@
-use std::{env, fs::File, io::{self, BufRead, BufReader, Write}};
+use std::env;
+use std::process;
+use std::fs::File;
+use std::io::{self, BufRead, BufReader, Write};
+use std::path::Path;
 
 // TODO: Be more thorough here, check that argument 2 is a valid path
 fn check_args(args: &Vec<String>) -> bool {
-    args.len() == 2
+    if args.len() <= 1 {
+        return false
+    } else if Path::new(args[1].as_str()).exists() {
+        return true;
+    } else {
+        eprintln!("Error: No file found at path {}", args[1]);
+        process::exit(1);
+    }
 }
 
 fn parse_marker_line(line: &String) -> String {
