@@ -1,11 +1,26 @@
 use std::{fs::File, fs::write, io::{self, Read, Write}, marker};
 
+fn check_args(args: Vec<String>) -> bool {
+    args.len() > 0 && args.len() < 2
+}
+
 fn main() -> io::Result<()> {
+    let args: Vec<String> = env::args().collect();
+    if check_args(args) {
+        let file = File::open(args[0]);
+        let reader = BufReader::new(file);
+
+        for line in reader.lines() {
+            
+        }
+    }
+
     println!("Paste davinci keyframe string below: ");
     let mut input: String = String::new();
     let mut final_string: String = String::new();
 
-    io::stdin().read_line(&mut input);
+
+    //io::stdin().read_line(&mut input);
 
     while input.trim() != "end" {
         input.clear();
