@@ -1,10 +1,12 @@
 use std::{env, fs::File, io::{self, BufRead, BufReader, Write}};
 
+// TODO: Be more thorough here, check that argument 2 is a valid path
 fn check_args(args: &Vec<String>) -> bool {
     args.len() == 2
 }
 
 fn parse_marker_line(line: &String) -> String {
+    // we don't want to do anything with empty lines or the header of the csv
     if line.contains("\"#\",\"Reel\",\"Match\"") || line.is_empty() {
         return String::new();
     }
@@ -45,7 +47,7 @@ fn main() -> io::Result<()> {
         return Ok(());
     }
 
-    println!("Paste davinci keyframe string below: ");
+    println!("Paste davinci markers csv export string below: ");
     let mut input: String = String::new();
 
     while input.trim() != "end" {
@@ -61,8 +63,6 @@ fn main() -> io::Result<()> {
     let path: &str = "results.txt";
     let mut output: File = File::create(path)?;
     let _ = write!(output, "{}", final_string);
-
-    println!("=======>\nLets see if we got that: {}\n<=======", final_string.trim());
 
     Ok(())
 }
