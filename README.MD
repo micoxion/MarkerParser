@@ -25,8 +25,8 @@ The final step in davinci is to open the Edit Index context menu again and selec
 ![export edit index](./assets/ExportEditIndex.png)
 Once you have your csv you can generate your YouTube timestamps with Marker Parser in one of two ways:
 ### File Path
-This is the cleanest method, simply run `cargo run <filepath>`
+This is the cleanest method, simply run `cargo run <filepath>` or if you use the latest release `markerparser <filepath>`
 ### Paste Raw csv Text
-Open the csv, copy the entire file's text content to your clip board then run `cargo run`. The program will prompt for your paste, once the whole thing has been pasted type `end` and hit enter.  
+Open the csv, copy the entire file's text content to your clip board then run `cargo run` or if you use the latest release `markerparser`. The program will prompt for your paste, once the whole thing has been pasted type `end` and hit enter.  
 <br/>
 The end result for either should be an output file called `results.txt` which holds your parsed YouTube timestamps.
