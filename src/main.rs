@@ -1,26 +1,52 @@
-use std::{fs::File, fs::write, io::{self, Read, Write}, marker};
+use std::{env, fs::File, io::{self, BufRead, BufReader, Write}};
 
-fn check_args(args: Vec<String>) -> bool {
-    args.len() > 0 && args.len() < 2
+fn check_args(args: &Vec<String>) -> bool {
+    args.len() == 2
+}
+
+fn parse_marker_line(line: &String) -> String {
+    if line.contains("\"#\",\"Reel\",\"Match\"") || line.is_empty() {
+        return String::new();
+    }
+    let marker_data: Vec<&str> = line.split(",").collect();
+
+    let timestamp: &str = marker_data[6];
+
+    let timestamp_data: Vec<&str> = timestamp.split(":").collect();
+
+    let mut additional_string: String = String::new();
+
+    if timestamp_data[0].trim() != "\"00" {
+        additional_string.push_str(format!("{}:", timestamp_data[0].get(1..3).unwrap()).as_str());
+    }
+    let minute_slice: &str = timestamp_data[1];
+    let seconds_slice: &str = timestamp_data[2];
+    let name_len: usize = marker_data[marker_data.len() - 3].len();
+    let name_slice: &str = marker_data[marker_data.len() - 3].get(1..name_len-1).unwrap();
+    format!("{}{:02}:{:02} {}\n", additional_string, minute_slice, seconds_slice, name_slice)
 }
 
 fn main() -> io::Result<()> {
     let args: Vec<String> = env::args().collect();
-    if check_args(args) {
-        let file = File::open(args[0]);
-        let reader = BufReader::new(file);
+    let mut final_string: String = String::new();
+    if check_args(&args) {
+        let path = &args[1];
+        let file: File = File::open(path)?;
+        let reader: BufReader<File> = BufReader::new(file);
 
         for line in reader.lines() {
-            
+            let line = line?;
+            final_string.push_str(&parse_marker_line(&line));
         }
+
+        let path: &str = "results.txt";
+        let mut output: File = File::create(path)?;
+        let _ = write!(output, "{}", final_string);
+        return Ok(());
     }
 
     println!("Paste davinci keyframe string below: ");
     let mut input: String = String::new();
-    let mut final_string: String = String::new();
-
-
-    //io::stdin().read_line(&mut input);
 
     while input.trim() != "end" {
         input.clear();
@@ -28,29 +54,15 @@ fn main() -> io::Result<()> {
         if input.trim().is_empty() || input.trim() == "end" {
             continue;
         }
-        let marker_data: Vec<&str> = input.split(",").collect();
-
-        let timestamp: &str = marker_data[6];
-
-        let timestamp_data: Vec<&str> = timestamp.split(":").collect();
-
-        if timestamp_data[0].trim() != "\"00" {
-            final_string.push_str(format!("{}:", timestamp_data[0].get(1..3).unwrap()).as_str());
-        }
-        let minute_slice: &str = timestamp_data[1];
-        let seconds_slice: &str = timestamp_data[2];
-        let name_len: usize = marker_data[marker_data.len() - 3].len();
-        let name_slice: &str = marker_data[marker_data.len() - 3].get(1..name_len-1).unwrap();
-        final_string.push_str(format!("{:02}:{:02} {}\n", minute_slice, seconds_slice, name_slice).as_str());
+        
+        final_string.push_str(&parse_marker_line(&input));
     }
 
     let path: &str = "results.txt";
     let mut output: File = File::create(path)?;
-    write!(output, "{}", final_string);
+    let _ = write!(output, "{}", final_string);
 
     println!("=======>\nLets see if we got that: {}\n<=======", final_string.trim());
-
-
 
     Ok(())
 }
