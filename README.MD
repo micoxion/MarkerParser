@@ -17,7 +17,7 @@ For YouTube timestamps that looks like:
 
 Marker Parser specifically uses the Index's "Export Edit Index" function which produces a csv file of the edit pages index.
 First make sure you're on the Edit page of davinci
-Then click Index towards the upper right to open the Edit Index box and open its context menu with the three dots in the upper right
+Then click Index towards the upper left to open the Edit Index box and open its context menu with the three dots in the upper right
 ![edit scene guide](./assets/EditScene.png)
 Now select show markers and select whichever color of marker you are using for key timestamps
 ![select marker color](./assets/SelectYourMarkerColor.png)
