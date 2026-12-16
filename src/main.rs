@@ -4,7 +4,6 @@ use std::fs::File;
 use std::io::{self, BufRead, BufReader, Write};
 use std::path::Path;
 
-// TODO: Be more thorough here, check that argument 2 is a valid path
 fn check_args(args: &Vec<String>) -> bool {
     if args.len() <= 1 {
         return false
