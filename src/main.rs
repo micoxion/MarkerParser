@@ -37,7 +37,7 @@ fn main() -> io::Result<()> {
         let reader: BufReader<File> = BufReader::new(file);
 
         for line in reader.lines() {
-            let line = line?;
+            let line: String = line?;
             final_string.push_str(&parse_marker_line(&line));
         }
 
