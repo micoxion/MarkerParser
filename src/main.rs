@@ -5,6 +5,7 @@ use std::io::{self, BufRead, BufReader, Write};
 use std::path::Path;
 
 fn check_args(args: &Vec<String>) -> bool {
+    // let's make sure that if there's a path provided that it leads to an actual file
     if args.len() <= 1 {
         return false
     } else if Path::new(args[1].as_str()).exists() {
@@ -28,6 +29,7 @@ fn parse_marker_line(line: &String) -> String {
 
     let mut additional_string: String = String::new();
 
+    // don't include the hour if its 00, this is just a style choice by me more than anything
     if timestamp_data[0].trim() != "\"00" {
         additional_string.push_str(format!("{}:", timestamp_data[0].get(1..3).unwrap()).as_str());
     }
@@ -39,16 +41,22 @@ fn parse_marker_line(line: &String) -> String {
 }
 
 fn main() -> io::Result<()> {
-    let args: Vec<String> = env::args().collect();
+    let args: Vec<String> = env::args().collect::<Vec<String>>();
     let mut final_string: String = String::new();
+
+    // if a valid path is provided lets parse the .csv otherwise we ask for direct input from the user
     if check_args(&args) {
-        let path = &args[1];
+        let path: &String = &args[1];
         let file: File = File::open(path)?;
         let reader: BufReader<File> = BufReader::new(file);
 
-        for line in reader.lines() {
+        let csv_lines: io::Lines<BufReader<File>> = reader.lines();
+
+        for line in csv_lines {
             let line: String = line?;
-            final_string.push_str(&parse_marker_line(&line));
+            let parsed_line: &String = &parse_marker_line(&line);
+
+            final_string.push_str(parsed_line);
         }
 
         let path: &str = "results.txt";
@@ -66,8 +74,10 @@ fn main() -> io::Result<()> {
         if input.trim().is_empty() || input.trim() == "end" {
             continue;
         }
+
+        let parsed_input: &String = &parse_marker_line(&input);
         
-        final_string.push_str(&parse_marker_line(&input));
+        final_string.push_str(parsed_input);
     }
 
     let path: &str = "results.txt";
