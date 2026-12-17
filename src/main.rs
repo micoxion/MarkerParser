@@ -1,13 +1,13 @@
 use std::env;
-use std::process;
 use std::fs::File;
 use std::io::{self, BufRead, BufReader, Write};
 use std::path::Path;
+use std::process;
 
 fn check_args(args: &Vec<String>) -> bool {
     // let's make sure that if there's a path provided that it leads to an actual file
     if args.len() <= 1 {
-        return false
+        return false;
     } else if Path::new(args[1].as_str()).exists() {
         return true;
     } else {
@@ -36,8 +36,13 @@ fn parse_marker_line(line: &String) -> String {
     let minute_slice: &str = timestamp_data[1];
     let seconds_slice: &str = timestamp_data[2];
     let name_len: usize = marker_data[marker_data.len() - 3].len();
-    let name_slice: &str = marker_data[marker_data.len() - 3].get(1..name_len-1).unwrap();
-    format!("{}{:02}:{:02} {}\n", additional_string, minute_slice, seconds_slice, name_slice)
+    let name_slice: &str = marker_data[marker_data.len() - 3]
+        .get(1..name_len - 1)
+        .unwrap();
+    format!(
+        "{}{:02}:{:02} {}\n",
+        additional_string, minute_slice, seconds_slice, name_slice
+    )
 }
 
 fn main() -> io::Result<()> {
@@ -76,7 +81,7 @@ fn main() -> io::Result<()> {
         }
 
         let parsed_input: &String = &parse_marker_line(&input);
-        
+
         final_string.push_str(parsed_input);
     }
 
