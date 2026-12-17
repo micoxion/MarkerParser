@@ -1,17 +1,25 @@
-use std::env;
 use std::fs::File;
 use std::io::{self, BufRead, BufReader, Write};
 use std::path::Path;
 use std::process;
+use clap::Parser;
 
-fn check_args(args: &Vec<String>) -> bool {
-    // let's make sure that if there's a path provided that it leads to an actual file
-    if args.len() <= 1 {
-        return false;
-    } else if Path::new(args[1].as_str()).exists() {
+#[derive(Parser, Debug)]
+#[command(version, about, long_about = None)]
+struct Args {
+    #[arg(short, long, default_value_t = "results.txt".to_string())]
+    output_file: String,
+
+    #[arg(short, long)]
+    target: String,
+}
+
+fn check_args(args: &Args) -> bool {
+    if Path::new(&args.target).exists() {
         return true;
-    } else {
-        eprintln!("Error: No file found at path {}", args[1]);
+    }
+    else {
+        eprint!("Error: No file found at path {}", args.target);
         process::exit(1);
     }
 }
@@ -46,12 +54,12 @@ fn parse_marker_line(line: &String) -> String {
 }
 
 fn main() -> io::Result<()> {
-    let args: Vec<String> = env::args().collect::<Vec<String>>();
+    let args: Args = Args::parse();
     let mut final_string: String = String::new();
 
     // if a valid path is provided lets parse the .csv otherwise we ask for direct input from the user
     if check_args(&args) {
-        let path: &String = &args[1];
+        let path: &String = &args.target;
         let file: File = File::open(path)?;
         let reader: BufReader<File> = BufReader::new(file);
 
@@ -64,8 +72,7 @@ fn main() -> io::Result<()> {
             final_string.push_str(parsed_line);
         }
 
-        let path: &str = "results.txt";
-        let mut output: File = File::create(path)?;
+        let mut output: File = File::create(args.output_file)?;
         let _ = write!(output, "{}", final_string);
         return Ok(());
     }
@@ -79,14 +86,12 @@ fn main() -> io::Result<()> {
         if input.trim().is_empty() || input.trim() == "end" {
             continue;
         }
-
         let parsed_input: &String = &parse_marker_line(&input);
-
+        
         final_string.push_str(parsed_input);
     }
-
-    let path: &str = "results.txt";
-    let mut output: File = File::create(path)?;
+    
+    let mut output: File = File::create(args.output_file)?;
     let _ = write!(output, "{}", final_string);
 
     Ok(())
