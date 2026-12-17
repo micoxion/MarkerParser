@@ -10,11 +10,14 @@ struct Args {
     #[arg(short, long, default_value_t = "results.txt".to_string())]
     output_file: String,
 
-    #[arg(short, long)]
+    #[arg(short, long, default_value_t = "".to_string())]
     target: String,
 }
 
 fn check_args(args: &Args) -> bool {
+    if args.target.is_empty() {
+        return false;
+    }
     if Path::new(&args.target).exists() {
         return true;
     }
@@ -90,7 +93,7 @@ fn main() -> io::Result<()> {
         
         final_string.push_str(parsed_input);
     }
-    
+
     let mut output: File = File::create(args.output_file)?;
     let _ = write!(output, "{}", final_string);
 
